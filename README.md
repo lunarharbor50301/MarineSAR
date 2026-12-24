@@ -2,7 +2,7 @@
 
 **A Scene-Level Benchmark for Marine Video Summarization and Cross-Video Retrieval**
 
-Liu Shangchen · HKUST · CSIT 6910 Independent Project
+Liu Shangchen · Student ID: 21324540 · HKUST · CSIT 6910 Independent Project
 
 A species can appear several times in a recording. A viewer making a summary may need a particular occurrence, while a viewer searching a collection may want several examples. MarineSAR evaluates these two decisions on separate datasets.
 
