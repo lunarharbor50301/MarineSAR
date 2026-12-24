@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MarineSAR · Query comparison</title>
+<style>
+:root{color-scheme:light;--ink:#102f4a;--muted:#426078;--line:#d8e7f3;--blue:#14578b;--paper:#fff;--wash:#edf6ff}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:linear-gradient(145deg,#dfefff,var(--wash) 460px);color:var(--ink);font:15px/1.55 system-ui,sans-serif}
+main{max-width:1400px;margin:auto;padding:32px 24px}
+h1,h2,h3,h4,p{margin:0}
+h1{font-size:clamp(30px,5vw,48px);letter-spacing:-.045em;line-height:1.13}
+h2{font-size:23px}
+h3{font-size:16px}
+h4{font-size:14px}
+button,input,select{font:inherit;color:inherit;border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:#f7fbff}
+button{cursor:pointer}
+button:hover:not(:disabled){background:#e3f1fc}
+button:disabled{cursor:default;color:var(--muted)}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.masthead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.masthead p{margin-top:6px;color:var(--muted)}
+.split-switch{display:flex;gap:6px;margin-bottom:12px}
+.split-switch button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.split-switch button[aria-pressed=true]:hover{background:#114a76}
+.panel{min-width:0;background:var(--paper);border:1px solid var(--line);border-radius:15px;padding:16px;box-shadow:0 5px 18px #1948750b}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.scope,.subtle,small{color:var(--muted)}
+.scope{font-size:13px}
+.scores{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 16px}
+.score{border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:9px;padding:8px}
+.score strong{display:block;font-size:clamp(19px,3vw,25px);line-height:1.25;color:var(--accent);font-variant-numeric:tabular-nums}
+.metric-label{display:block;margin-top:4px;font-weight:600}
+.species_level{--accent:#1d67a3}.action_level{--accent:#08736c}.environment_level{--accent:#634ca1}.reference{--accent:#708498}
+.controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.controls input,.controls select{width:100%;min-width:0}
+.video-results{margin:10px 0;padding:10px 12px;background:#f7fbff;border:1px solid var(--line);border-radius:9px}
+.video-scores{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0 0}
+.video-scores dt{font-size:13px;color:var(--muted)}
+.video-scores dd{margin:0;font-size:18px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
+video{display:block;width:100%;height:clamp(170px,27vw,330px);background:#0e2940;border-radius:10px;margin:9px 0}
+.event{padding:10px 0;border-top:1px solid var(--line)}
+.event summary{cursor:pointer;font-weight:650}
+.event-body{display:grid;gap:5px;margin-top:8px}
+.timeline{display:grid;grid-template-columns:92px minmax(40px,1fr) minmax(75px,max-content);align-items:center;gap:7px}
+.track{position:relative;min-height:9px;background:#e6eff8;border-radius:6px}
+.segment{position:absolute;min-width:2px;height:100%;border-radius:6px;background:var(--accent)}
+.time{font-size:12px;text-align:right;font-variant-numeric:tabular-nums}
+.query{padding:0 0 4px 99px;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.event-body button{justify-self:start}
+@media(max-width:900px){main{padding:20px 12px}}
+@media(max-width:440px){.panel{padding:10px}.score{padding:5px}.query{padding-left:0}.timeline{grid-template-columns:84px minmax(34px,1fr) minmax(75px,max-content);gap:4px}}
+</style>
+<main>
+  <header class="masthead">
+    <div><h1>MarineSAR query comparison</h1><p>VideoJev-4B temporal localization</p></div>
+    <label class="scope">Event scope <select id="scope">
+      <option value="all">All events</option><option value="main">Main events</option><option value="other">Other events</option>
+    </select></label>
+  </header>
+  <div class="split-switch" role="group" aria-label="Video length">
+    <button type="button" id="short-button" aria-pressed="true" aria-controls="short-panel">Short videos</button>
+    <button type="button" id="long-button" aria-pressed="false" aria-controls="long-panel">Long videos</button>
+  </div>
+  <div id="groups"></div>
+</main>
+<template id="video-group">
+  <section class="panel">
+    <div class="row"><h2 data-role="heading"></h2><span class="subtle" data-role="coverage" aria-live="polite"></span></div>
+    <div class="scores" data-role="scores"></div>
+    <div class="controls">
+      <input data-role="search" type="search" aria-label="Search by video ID" placeholder="Search by video ID">
+      <select data-role="list" aria-label="Choose video"></select>
+    </div>
+    <div class="row"><h3 data-role="video-title"></h3><span class="subtle" data-role="duration"></span></div>
+    <div class="video-results" aria-live="polite">
+      <div class="row"><h4>Selected video scores</h4><small data-role="video-score-scope"></small></div>
+      <dl class="video-scores" data-role="video-scores"></dl>
+    </div>
+    <video data-role="player" controls playsinline preload="metadata" aria-label="Marine video"></video>
+    <p data-role="video-note" class="subtle" hidden>Playback is unavailable. The timestamps and scores are below.</p>
+    <div data-role="events"></div>
+  </section>
+</template>
+<script id="dataset" type="application/json">/* DATASET */</script>
+<script>
+'use strict';
+const get = id => document.getElementById(id);
+const dataset = JSON.parse(get('dataset').textContent);
+const fields = [['species_level','Species'],['action_level','Action'],['environment_level','Environment']];
+const format = n => (100*n).toFixed(2) + '%';
+const meanIoU = values => values.length ? format(values.reduce((sum,iou) => sum+iou,0) / values.length) : '—';
+const seconds = n => Number(n.toFixed(2));
+const videoId = video => video.video_key.split('/')[1];
+
+function node(tag,text,css) {
+  const el = document.createElement(tag);
+  if (text !== undefined) el.textContent = text;
+  if (css) el.className = css;
+  return el;
+}
+
+function inScope(event) {
+  const scope = get('scope').value;
+  return scope === 'all' || event.is_main === (scope === 'main');
+}
+
+function intervalRow(label,key,spans,duration,suffix='') {
+  const row = node('div',undefined,'timeline '+key);
+  const track = node('div',undefined,'track');
+  for (const [start,end] of spans) {
+    const segment = node('span',undefined,'segment');
+    segment.style.left = Math.min(100,100*start/duration)+'%';
+    segment.style.width = Math.max(0,100*(Math.min(end,duration)-start)/duration)+'%';
+    track.append(segment);
+  }
+  const time = spans.map(([a,b]) => `${seconds(a)}–${seconds(b)} s`).join(' / ');
+  row.append(node('span',label),track,node('span',time+suffix,'time'));
+  return row;
+}
+
+function renderGroup(split,title) {
+  const section = get('video-group').content.firstElementChild.cloneNode(true);
+  const ui = key => section.querySelector(`[data-role="${key}"]`);
+  const videos = dataset[split];
+  const byId = new Map(videos.map(video => [videoId(video),video]));
+  const player = ui('player');
+  let selected = videos[0];
+  section.id = split + '-panel';
+  ui('heading').textContent = title;
+  section.setAttribute('aria-label',title);
+  ui('search').setAttribute('aria-label',`Search ${title.toLowerCase()} by ID`);
+  ui('list').setAttribute('aria-label',`Choose a ${split} video`);
+
+  function renderScores() {
+    const cases = videos.flatMap(item => item.cases).filter(inScope);
+    ui('coverage').textContent = `${videos.length} videos · ${cases.length} events`;
+    ui('scores').replaceChildren(...fields.map(([key,label]) => {
+      const card = node('div',undefined,'score '+key);
+      const values = cases.map(event => event.conditions[key].iou);
+      const recall = values.filter(iou => iou >= .5).length / values.length;
+      card.append(node('h4',label),node('small','Mean temporal IoU','metric-label'),
+        node('strong',meanIoU(values)),
+        node('small',values.length ? `Hit rate (IoU ≥ 0.5): ${format(recall)}` : 'No events match'));
+      return card;
+    }));
+  }
+
+  function renderEventResults() {
+    const events = selected.cases.filter(inScope);
+    const eventCount = events.length === 1 ? '1 event' : `${events.length} events`;
+    ui('video-score-scope').textContent = `Mean temporal IoU · ${eventCount}`;
+    ui('video-scores').replaceChildren(...fields.map(([key,label]) => {
+      const metric = node('div',undefined,key);
+      metric.append(node('dt',label),node('dd',meanIoU(events.map(event => event.conditions[key].iou))));
+      return metric;
+    }));
+    ui('events').replaceChildren(...events.map(event => {
+      const panel = node('details',undefined,'event');
+      panel.open = true;
+      const number = Number(event.id.split('/').at(-1))+1;
+      const body = node('div',undefined,'event-body');
+      const seek = node('button','Jump to reference');
+      seek.type = 'button';
+      seek.disabled = player.readyState < 1;
+      seek.onclick = () => {player.currentTime = event.reference_seconds[0][0];};
+      body.append(seek,intervalRow('Reference','reference',event.reference_seconds,selected.duration));
+      for (const [key,label] of fields) {
+        const result = event.conditions[key];
+        body.append(
+          intervalRow(label,key,[result.predicted_seconds],selected.duration,` · IoU ${format(result.iou)}`),
+          node('p',result.query,'query'),
+        );
+      }
+      panel.append(node('summary',`Event ${number}${event.is_main ? ' · Main event' : ''}`),body);
+      return panel;
+    }));
+    if (!events.length) ui('events').append(node('p','No events match this scope.','subtle'));
+  }
+
+  function renderVideo() {
+    const filename = `video_${videoId(selected)}.mp4`;
+    ui('video-title').textContent = filename;
+    ui('duration').textContent = `${seconds(selected.duration)} s · ${selected.cases.length} events`;
+    const folder = split === 'long' ? 'marinesar-revised' : 'marinesar';
+    const source = `../../data/${folder}/videos/${split}/${filename}`;
+    if (window.demo) {
+      player.hidden = true;
+      ui('video-note').hidden = false;
+      ui('video-note').textContent = 'Synthetic demo · No footage';
+    } else if (player.getAttribute('src') !== source) {
+      ui('video-note').hidden = true;
+      player.src = source;
+    }
+    renderEventResults();
+  }
+
+  function renderList() {
+    const query = ui('search').value.trim().toLowerCase();
+    const matches = videos.filter(video => `video_${videoId(video)}.mp4`.includes(query));
+    const options = matches.map(video => {
+      const id = videoId(video);
+      const option = node('option',`video_${id}.mp4`);
+      option.value = id;
+      return option;
+    });
+    ui('list').replaceChildren(...(options.length ? options : [node('option','No matching videos')]));
+    ui('list').disabled = !options.length;
+    if (matches.length && !matches.includes(selected)) {
+      selected = matches[0];
+      renderVideo();
+    }
+    if (matches.length) ui('list').value = videoId(selected);
+  }
+
+  ui('search').oninput = renderList;
+  ui('list').onchange = () => {selected = byId.get(ui('list').value); renderVideo();};
+  player.onloadedmetadata = () => {
+    for (const button of ui('events').querySelectorAll('button')) button.disabled = false;
+  };
+  player.onerror = () => {ui('video-note').hidden = false;};
+  get('groups').append(section);
+  renderScores();
+  renderList();
+  renderVideo();
+  return {
+    setVisible(visible) {
+      section.hidden = !visible;
+      if (!visible) player.pause();
+    },
+    refresh() {renderScores(); renderEventResults();},
+  };
+}
+
+const panels = {};
+const labels = {short:'Short videos',long:'Long videos'};
+let activeSplit;
+
+function showSplit(split) {
+  if (split === activeSplit) return;
+  if (activeSplit) panels[activeSplit].setVisible(false);
+  panels[split] ??= renderGroup(split,labels[split]);
+  panels[split].setVisible(true);
+  activeSplit = split;
+  for (const key of Object.keys(labels)) {
+    get(key+'-button').setAttribute('aria-pressed',String(key === activeSplit));
+  }
+}
+
+get('short-button').onclick = () => showSplit('short');
+get('long-button').onclick = () => showSplit('long');
+get('scope').onchange = () => {for (const panel of Object.values(panels)) panel.refresh();};
+showSplit('short');
+</script>
+</html>

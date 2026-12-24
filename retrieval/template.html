@@ -1,0 +1,70 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MarineSAR · Video retrieval</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#102f4a;background:linear-gradient(155deg,#dbedff,#edf6ff 540px);font:15px/1.5 system-ui,sans-serif;min-height:100vh}main{max-width:1390px;margin:auto;padding:26px 3%}h1,h2,h3,p{margin:0}h1{font-size:clamp(28px,4vw,40px);letter-spacing:-1.5px}h2{font-size:21px}small,.muted{color:#496782;font-size:13px}.row,header,nav{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}header{margin-bottom:18px}.logo{display:flex;align-items:center;gap:14px}.logo svg{width:47px}.tag{font-weight:700;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:#306591}section,article{border:1px solid #cfe1f1;box-shadow:0 5px 18px #19487508;background:white;border-radius:16px;padding:19px;min-width:0}button,select,input{border-radius:9px;padding:9px 13px;background:#f6faff;border:1px solid #ccdfef;color:#163d60;font:inherit;font-size:14px}button,select,summary{cursor:pointer}button:hover,select:hover{background:#deefff}button:disabled{opacity:.4;cursor:default}button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #5ba6eb}button.on{background:#155f9e;color:white;border-color:#155f9e}button.on:hover{background:#104e83}
+#metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:12px 0}.metric{border:1px solid #d4e4f4;border-top:3px solid var(--c);padding:10px 14px;border-radius:10px}.metric strong{font-size:clamp(23px,3vw,34px);display:block;color:var(--c);letter-spacing:-.7px;line-height:1.3}.metric b{font-size:14px}.grid{display:grid;grid-template-columns: minmax(330px,0.83fr) minmax(0,1.4fr);gap:16px;margin-top:16px}.tabs{display:grid;grid-template-columns:1fr 1fr 1.22fr;gap:6px;margin:14px 0}.tabs button{padding:7px 2px;font-weight:600;font-size:13px}.tabs span{display:block;font-size:12px;font-weight:400}nav{margin:19px 0 0}nav select{font-weight:700;background:#fff}nav .row{gap:6px}#pool{min-width:130px}.query{background:#eef6ff;border-radius:10px;padding:14px;margin:8px 0 14px;overflow-wrap:anywhere}.query p{font-size:17px;font-weight:550;line-height:1.4;margin:6px 0}.screen{background:#0a243b;border-radius:11px;overflow:hidden;position:relative;margin:12px 0}.screen video{display:block;width:100%;height:clamp(230px,33vh,400px);object-fit:contain}#time{display:flex;background:#dceaf6;border-radius:6px;height:7px;margin:12px 0;overflow:hidden}#time div{background:#1c81cc}#caption{overflow-wrap:anywhere}#table{max-height:575px;overflow:auto;margin:10px 0 5px;border-bottom:1px solid #dce8f3}table{font-variant-numeric:tabular-nums;border-collapse:collapse;width:100%;white-space:nowrap;text-align:left;font-size:14px}td,th{padding:11px 8px;border-bottom:1px solid #e0ebf5}th{background:#f2f8fe;font-size:12px;color:#41637f;position:sticky;top:0}tr.active{background:#e1f0ff;box-shadow:inset 3px 0 #1775bd}tbody tr{cursor:pointer}tbody tr:hover{background:#edf7ff}td button{background:none;border:none;padding:1px;color:#125b96;font-weight:600}td b{color:#076e5f;background:#ddf6ef;border-radius:6px;padding:3px 6px;font-size:12px}td:nth-child(4){font-weight:700;color:#145d94}#filter{max-width:165px}details{margin:14px 0 0;color:#426078;font-size:13px}summary{font-weight:650}details p{margin-top:7px}#ranking{min-width:0}#note{margin-top:10px}#find{max-width:130px}.pill{border-radius:30px;background:#f5fbff;padding:6px 14px;font-weight:600;color:#275e8d;font-size:13px}.group{display:flex;gap:7px;flex-wrap:wrap}#selection{margin-top:8px}#watch{font-size:13px} [hidden]{display:none!important}
+@media(max-width:980px){.grid{grid-template-columns:1fr}#metrics{grid-template-columns:1fr 1fr}.screen video{height:245px}section,article{padding:13px}.logo svg{width:34px}main{padding:16px 3%}#table{max-height:450px}.metric{padding:9px}.metric small{font-size:11px}td,th{padding:9px 6px}}
+</style>
+<main>
+<header><div class="logo"><svg viewBox="0 0 50 50" fill="none" aria-hidden="true"><rect width="50" height="50" rx="15" fill="#1467aa"/><path d="M9 20 Q17 12 25 20 T41 20 M9 28 Q17 20 25 28 T41 28 M9 36 Q17 28 25 36 T41 36" stroke="#d5f5ff" stroke-width="3" stroke-linecap="round"/></svg><div><h1>MarineSAR</h1><p class="muted">Text-to-video retrieval · Scene ranking</p></div></div><div class="pill">Qwen3-VL-Reranker-8B</div></header>
+<section><div class="row"><h2>Retrieval overview</h2><div id="scope" class="group"></div></div><div id="metrics"></div><p id="counts" class="muted"></p>
+<details><summary>How to read the scores</summary><p>Hit@K counts queries with at least one reference match in the first K judged scenes. MRR averages the reciprocal rank of the first match. Both use only queries with a reference match. The overview covers all pools, independent of the pool browser below.</p><p>A GPT reference score of 0.8 or higher marks a match. Qwen scores order scenes within each query. The scales differ. Scenes with no GPT score are shown separately and excluded from rank metrics. Missing queries are skipped.</p><p>Each candidate is sampled across its annotated time range at up to 96 frames, targeting 2 fps. The context limit is 32,768 tokens. The model sees the original query and video frames.</p></details></section>
+<nav><div class="row"><button id="prev" aria-label="Previous pool">←</button><select id="pool" aria-label="Video pool"></select><button id="next" aria-label="Next pool">→</button><span id="duration" class="muted"></span></div><select id="jump" aria-label="Inspect a query"><option value="">Review difficult queries</option></select></nav>
+<div class="grid"><article><h2>Query &amp; scene</h2><div class="tabs" id="tabs"></div><div class="query" id="prompt"></div>
+<div id="selection"><div class="row"><strong id="caption"></strong><button id="watch" class="on">▶ Play clip</button></div><div id="media"><div class="screen"><video id="video" controls playsinline preload="metadata"></video></div><div id="time"><div></div></div></div><p id="info" class="muted"></p><p id="note" class="muted"></p></div></article>
+<article id="ranking"><div class="row"><h2>Ranked scenes</h2><div class="group"><input id="find" placeholder="Video ID" aria-label="Filter by video ID"><select id="filter" aria-label="Filter scenes"><option value="all">All scenes</option><option value="yes">Reference matches</option><option value="no">Non-matches</option><option value="na">Unscored by GPT</option></select></div></div><div class="row" style="margin-top:10px"><span class="muted" id="total"></span><button id="ref">Show first match</button></div>
+<div id="table"><table><thead><tr><th>Rank</th><th>Video</th><th>Time range</th><th>Qwen ↓</th><th>GPT</th><th>Reference</th></tr></thead><tbody id="list"></tbody></table></div><small>Ranks exclude unscored scenes. Select a row to inspect its time range.</small></article></div>
+</main>
+<script>
+const lite=false, pools=DATA_HERE;
+const $=id=>document.getElementById(id), v=$('video'), names={species:'Species',action:'Action',environment:'Environment'}, keys=Object.keys(names), pad=n=>String(n).padStart(2,'0'), clock=s=>Math.floor(s/60)+':'+pad(Math.floor(s%60)), num=n=>n.toLocaleString('en-US'),label=p=>'Pool '+String(p.id).padStart(3,'0'), fmt=x=>x==null?'—':x.toFixed(4);
+let pi=0,key='species',query,selected,stop=0,begin=0;
+function overview(k){
+ const all=pools.flatMap(p=>k==='all'?Object.values(p.qs):[p.qs[k]]), valid=all.filter(q=>q.rows.length), pos=valid.filter(q=>q.rank), n=pos.length;
+ $('scope').innerHTML=Object.entries({all:'All queries',...names}).map(([i,name])=>'<button data-k="'+i+'" class="'+(i===k?'on':'')+'">'+name+'</button>').join('');
+ $('metrics').innerHTML=[1,5,10,0].map((m,i)=>{let hits=pos.filter(q=>q.rank<=m).length;return '<div class="metric" style="--c:'+['#1969ad','#08776f','#644dad','#163852'][i]+'"><b>'+(m?'Hit@'+m:'MRR')+'</b><strong>'+(n?(m?(100*hits/n).toFixed(2)+'%':(pos.reduce((a,q)=>a+1/q.rank,0)/n).toFixed(4)):'—')+'</strong><small>'+(m?hits+' of '+n+' queries':'Mean reciprocal rank')+'</small></div>'}).join('');
+ $('counts').textContent=pools.length+' pools · '+num(valid.reduce((s,q)=>s+q.rows.length,0))+' scored pairs · '+valid.length+' evaluated queries · '+n+' with matches · '+(valid.length-n)+' without a match · '+(all.length-valid.length)+' skipped';
+}
+$('scope').onclick=e=>{if(e.target.dataset.k)overview(e.target.dataset.k)};
+$('pool').innerHTML=pools.map((p,i)=>'<option value="'+i+'">'+label(p)+'</option>').join('');
+pools.flatMap((p,i)=>keys.map(k=>({i,k,p,q:p.qs[k]}))).filter(x=>x.q.rank!==1).sort((a,b)=>(b.q.rank||0)-(a.q.rank||0)).forEach(({i,k,p,q})=>$('jump').add(new Option(label(p)+' · '+names[k]+' · '+(q.rank?'#'+q.rank:q.rows.length?'No match':'Skipped'),i+'-'+k)));
+$('jump').onchange=e=>{if(!e.target.value)return;let [i,k]=e.target.value.split('-');show(+i,k)};
+$('pool').onchange=e=>show(+e.target.value,key);$('prev').onclick=()=>show(pi-1,key);$('next').onclick=()=>show(pi+1,key);
+function show(i,k){
+ pi=i;key=k;const p=pools[i];query=p.qs[k];$('pool').value=i;$('prev').disabled=i===0;$('next').disabled=i===pools.length-1;$('jump').value='';
+ $('duration').textContent='10 videos · '+clock(Math.round(p.duration))+' total';
+ $('tabs').innerHTML=keys.map(t=>{let q=p.qs[t];return '<button data-t="'+t+'" class="'+(t===k?'on':'')+'">'+names[t]+'<span>'+(q.rank?'First hit #'+q.rank:q.rows.length?'No match':'Skipped')+'</span></button>'}).join('');
+ $('prompt').innerHTML='<b class="tag">'+names[k]+' query</b><p></p><small></small>';
+ $('prompt').querySelector('p').textContent=query.text||'No query text provided.';
+ $('prompt').querySelector('small').textContent=query.rows.length?query.n+' reference match'+(query.n===1?'':'es')+' across '+query.rows.length+' scenes':'Excluded from the evaluation';
+ $('ref').disabled=!query.n;reset();render();select(0);
+}
+$('tabs').onclick=e=>{let b=e.target.closest('button');if(b)show(pi,b.dataset.t)};
+function reset(){$('filter').value='all';$('find').value=''}
+function render(){
+ const f=$('filter').value,search=$('find').value.toLowerCase().trim();let rank=0,c=0;
+ $('list').innerHTML=query.rows.map(([id,a,b,s,g],i)=>{const type=g==null?'na':g>=.8?'yes':'no';if(g!=null)rank++;if((f!=='all'&&type!==f)||!('video_'+id+'.mp4').includes(search))return '';c++;
+ return '<tr data-i="'+i+'" class="'+(i===selected?'active':'')+'"><td>'+(g==null?'—':rank)+'</td><td><button>video_'+id+'</button></td><td>'+clock(a)+' – '+clock(b)+'</td><td>'+fmt(s)+'</td><td>'+fmt(g)+'</td><td>'+({yes:'<b>Match</b>',no:'No',na:'Unscored'})[type]+'</td></tr>'}).join('')||'<tr><td colspan="6">No scenes in this view.</td></tr>';
+ $('total').textContent=c+' of '+query.rows.length+' scenes';$('table').scrollTop=0;
+}
+function filtered(){render();const first=$('list').querySelector('[data-i]');select(first?+first.dataset.i:-1)}
+$('find').oninput=filtered;$('filter').onchange=filtered;
+$('list').onclick=e=>{let tr=e.target.closest('[data-i]');if(tr)select(+tr.dataset.i)};
+$('ref').onclick=()=>{reset();render();select(query.rows.findIndex(r=>r[4]>=.8));$('list').querySelector('.active')?.scrollIntoView({block:'nearest'})};
+function select(i){
+ v.pause();selected=i;$('selection').hidden=!query.rows[i];
+ document.querySelectorAll('tr[data-i]').forEach(t=>t.classList.toggle('active',+t.dataset.i===i));
+ if(!query.rows[i])return;
+ const [id,a,b,s,g]=query.rows[i];begin=a;stop=b;
+ $('caption').textContent='video_'+id+'.mp4 · '+clock(a)+' – '+clock(b);
+ $('info').textContent='Qwen '+fmt(s)+'  ·  GPT '+fmt(g)+'  ·  '+(g==null?'Unscored':g>=.8?'Reference match':'No reference match');
+ $('note').textContent=lite?'Lightweight view · Video files are omitted.':'';
+ $('media').hidden=$('watch').hidden=lite;if(lite)return;
+ v.onloadedmetadata=()=>{v.currentTime=begin;let bar=$('time').firstElementChild;bar.style.marginLeft=100*a/v.duration+'%';bar.style.width=100*(b-a)/v.duration+'%'};
+ v.onerror=()=>{$('note').textContent='Video unavailable. Keep the videos folder next to index.html.'};
+ v.src='videos/video_'+id+'.mp4';
+}
+v.ontimeupdate=()=>{if(!v.paused&&v.currentTime>=stop)v.pause()};
+v.onplay=()=>{if(v.currentTime>=stop||v.currentTime<begin)v.currentTime=begin};
+$('watch').onclick=()=>{v.currentTime=begin;v.play().catch(()=>{$('note').textContent='Use the video controls to start playback.'})};
+overview('all');show(0,'species');
+</script></html>

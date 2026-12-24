@@ -1,0 +1,6 @@
+transformers==4.57.3
+qwen-vl-utils==0.0.14
+decord==0.6.0
+accelerate>=1.0
+av>=14
+Pillow>=10

@@ -1,0 +1,16 @@
+*
+!*/
+!*.py
+!*.md
+!*.html
+!*.txt
+!.gitignore
+!results/metrics.json
+data/
+runs/
+build/
+vendor/
+models/
+.venv*/
+__pycache__/
+*.log

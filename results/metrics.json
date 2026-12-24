@@ -1,0 +1,99 @@
+{
+  "short": {
+    "videos": 93,
+    "paired_events": 488,
+    "fields": {
+      "species_level": {
+        "mean_iou": 0.7594857102086809,
+        "hit_at_iou_05": 0.8073770491803278
+      },
+      "action_level": {
+        "mean_iou": 0.8230085609743308,
+        "hit_at_iou_05": 0.8872950819672131
+      },
+      "environment_level": {
+        "mean_iou": 0.8566739437970701,
+        "hit_at_iou_05": 0.9221311475409836
+      }
+    }
+  },
+  "long": {
+    "videos": 100,
+    "paired_events": 2976,
+    "fields": {
+      "species_level": {
+        "mean_iou": 0.4148069002470585,
+        "hit_at_iou_05": 0.4375
+      },
+      "action_level": {
+        "mean_iou": 0.5181031623142162,
+        "hit_at_iou_05": 0.5500672043010753
+      },
+      "environment_level": {
+        "mean_iou": 0.6381026928728799,
+        "hit_at_iou_05": 0.6790994623655914
+      }
+    }
+  },
+  "retrieval": {
+    "scored_pairs": 15037,
+    "overall": {
+      "queries": 297,
+      "queries_with_reference": 297,
+      "queries_with_reference_positive": 295,
+      "reference_pairs": 15028,
+      "reference_positive_pairs": 393,
+      "mrr": 0.7930720878510117,
+      "hit_at_1": 0.6983050847457627,
+      "recall_at_1": 0.6107667473769168,
+      "hit_at_5": 0.9152542372881356,
+      "recall_at_5": 0.8632041969330104,
+      "hit_at_10": 0.9627118644067797,
+      "recall_at_10": 0.9401614205004035
+    },
+    "fields": {
+      "species_level": {
+        "queries": 100,
+        "queries_with_reference": 100,
+        "queries_with_reference_positive": 99,
+        "reference_pairs": 5068,
+        "reference_positive_pairs": 138,
+        "mrr": 0.7275411363795202,
+        "hit_at_1": 0.6161616161616161,
+        "recall_at_1": 0.5067340067340068,
+        "hit_at_5": 0.8787878787878788,
+        "recall_at_5": 0.8240740740740742,
+        "hit_at_10": 0.9494949494949495,
+        "recall_at_10": 0.920875420875421
+      },
+      "action_level": {
+        "queries": 100,
+        "queries_with_reference": 100,
+        "queries_with_reference_positive": 99,
+        "reference_pairs": 5065,
+        "reference_positive_pairs": 148,
+        "mrr": 0.7881590863145542,
+        "hit_at_1": 0.6868686868686869,
+        "recall_at_1": 0.5724867724867726,
+        "hit_at_5": 0.9090909090909091,
+        "recall_at_5": 0.8171236171236171,
+        "hit_at_10": 0.9696969696969697,
+        "recall_at_10": 0.9344877344877344
+      },
+      "environment_level": {
+        "queries": 97,
+        "queries_with_reference": 97,
+        "queries_with_reference_positive": 97,
+        "reference_pairs": 4895,
+        "reference_positive_pairs": 107,
+        "mrr": 0.8649684934983007,
+        "hit_at_1": 0.7938144329896907,
+        "recall_at_1": 0.7560137457044674,
+        "hit_at_5": 0.9587628865979382,
+        "recall_at_5": 0.9501718213058419,
+        "hit_at_10": 0.9690721649484536,
+        "recall_at_10": 0.965635738831615
+      }
+    }
+  }
+}
